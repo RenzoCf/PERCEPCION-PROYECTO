@@ -7,8 +7,12 @@ from pathlib import Path
 
 
 RAIZ_PROYECTO = Path(__file__).resolve().parent
-PYTHON_VENV = RAIZ_PROYECTO / ".venv" / "bin" / "python"
-MODELO_PREDETERMINADO = "runs/detect/runs/detect/epp_train-2/weights/best.pt"
+PYTHON_VENV = (
+    RAIZ_PROYECTO / ".venv" / "Scripts" / "python.exe"
+    if sys.platform == "win32"
+    else RAIZ_PROYECTO / ".venv" / "bin" / "python"
+)
+MODELO_PREDETERMINADO = "weights/best.pt"
 
 
 def relanzar_con_venv_si_existe() -> None:
@@ -29,6 +33,7 @@ def existe_modelo_preentrenado() -> str:
         MODELO_PREDETERMINADO,
         "runs/detect/epp_train/weights/best.pt",
         "runs/detect/epp_train-2/weights/best.pt",
+        "runs/detect/runs/detect/epp_train-2/weights/best.pt",
     ]
     for candidato in candidatos:
         if Path(candidato).exists():
@@ -95,6 +100,16 @@ def leer_argumentos() -> argparse.Namespace:
     camara.add_argument("--alto-ventana", type=int, default=600)
     camara.add_argument("--rotar", choices=("0", "90", "180", "270"), default="0")
 
+    batch = subcomandos.add_parser("batch", help="Inferencia EPP en batch distribuido con Spark.")
+    batch.add_argument("--fuente", required=True, help="Carpeta con imágenes a procesar.")
+    batch.add_argument("--modelo", default=existe_modelo_preentrenado())
+    batch.add_argument("--configuracion", default=None)
+    batch.add_argument("--salida", default="outputs/batch")
+    batch.add_argument("--particiones", type=int, default=None)
+    batch.add_argument("--parquet", action="store_true", help="Guarda resultados también en Parquet.")
+    batch.add_argument("--dispositivo", default="cpu")
+    batch.add_argument("--tamano", type=int, default=416)
+
     return parser.parse_args()
 
 
@@ -116,6 +131,10 @@ def ejecutar_con_argumentos(modulo: str, argumentos: list[str]) -> None:
         from src.detectar import main as ejecutar_deteccion
 
         ejecutar_deteccion()
+    elif modulo == "spark_batch":
+        from src.spark_batch import main as ejecutar_batch
+
+        ejecutar_batch()
     else:
         raise ValueError(f"Modulo no soportado: {modulo}")
 
@@ -225,6 +244,30 @@ def main() -> None:
                 str(argumentos.alto_ventana),
                 "--rotar",
                 argumentos.rotar,
+            ],
+        )
+    elif argumentos.comando == "batch":
+        opciones = []
+        if argumentos.parquet:
+            opciones.append("--parquet")
+        if argumentos.configuracion:
+            opciones += ["--configuracion", argumentos.configuracion]
+        if argumentos.particiones is not None:
+            opciones += ["--particiones", str(argumentos.particiones)]
+        ejecutar_con_argumentos(
+            "spark_batch",
+            [
+                "--fuente",
+                argumentos.fuente,
+                "--modelo",
+                argumentos.modelo,
+                "--salida",
+                argumentos.salida,
+                "--dispositivo",
+                argumentos.dispositivo,
+                "--tamano",
+                str(argumentos.tamano),
+                *opciones,
             ],
         )
 

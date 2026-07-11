@@ -11,3 +11,6 @@ runs/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !outputs/.gitkeep
+
+weights/*.pt
+weights/*.onnx

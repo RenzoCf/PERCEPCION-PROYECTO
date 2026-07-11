@@ -1,20 +1,21 @@
 # Configuracion principal del sistema de deteccion de Equipo de Protección Personal.
+# Modelo: SH17 Construction Dataset (best.pt) - 9 clases
 # Cambia estos valores para adaptar el proyecto sin tocar el codigo.
 
 nombres:
   0: person
-  1: helmet
-  2: vest
-  3: gloves
-  4: goggles
-  5: mask
-  6: safety_shoes
-  7: no_helmet
-  8: no_vest
+  1: head
+  2: hands
+  3: foot
+  4: glasses
+  5: gloves
+  6: shoes
+  7: safety_vest
+  8: helmet
 
 epp_obligatorio:
   - helmet
-  - vest
+  - safety_vest
 
 umbrales:
   confianza: 0.35
@@ -31,41 +32,43 @@ alertas:
   grosor_texto: 2
 
 alias_clases:
+  # Persona
   worker: person
   person: person
   pedestrian: person
+  # Casco
   hardhat: helmet
   hard_hat: helmet
   safety_helmet: helmet
   helmet: helmet
   casque: helmet
   head_with_helmet: helmet
-  hi-viz helmet: helmet
-  no-hardhat: no_helmet
-  no_hardhat: no_helmet
-  no helmet: no_helmet
-  no_helmet: no_helmet
-  head: no_helmet
-  vest: vest
-  safety_vest: vest
-  safety vest: vest
-  reflective_vest: vest
-  hi-viz vest: vest
-  hi_vis_vest: vest
-  no vest: no_vest
-  no_vest: no_vest
+  # Cabeza sin casco (clase negativa del modelo SH17)
+  head: head
+  # Chaleco
+  vest: safety_vest
+  safety_vest: safety_vest
+  safety vest: safety_vest
+  reflective_vest: safety_vest
+  hi-viz vest: safety_vest
+  hi_vis_vest: safety_vest
+  # Guantes
   gloves: gloves
   glove: gloves
-  goggles: goggles
-  glasses: goggles
-  mask: mask
-  masks: mask
-  safety shoe: safety_shoes
-  safety_shoe: safety_shoes
-  safety shoes: safety_shoes
-  boots: safety_shoes
-  shoes: safety_shoes
+  # Lentes / gafas
+  goggles: glasses
+  glasses: glasses
+  # Calzado
+  safety shoe: shoes
+  safety_shoe: shoes
+  safety shoes: shoes
+  boots: shoes
+  shoes: shoes
+  # Manos / pies sin EPP
+  hands: hands
+  foot: foot
+  feet: foot
 
 clases_negativas:
-  helmet: no_helmet
-  vest: no_vest
+  helmet: head
+  safety_vest: person
